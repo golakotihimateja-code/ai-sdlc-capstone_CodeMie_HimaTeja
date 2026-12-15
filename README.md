@@ -1,0 +1,20 @@
+# Todo App – AI-SDLC Capstone (CodeMie)
+AI-Assistant Driven SDLC Capstone Project - mm-learning-group-1
+
+Simple Todo app: Spring Boot 3, H2, plain HTML/JS, Selenium + JUnit 5 tests.
+
+## Prerequisites
+JDK 17+, Maven 3.9+, Chrome, Git
+
+## Run
+mvn spring-boot:run   → http://localhost:8080
+
+## Test
+mvn clean test
+
+## Build
+mvn clean package → target/todo-app-0.0.1-SNAPSHOT.jar
+
+## Rule: do not rename these UI selectors (Selenium depends on them)
+ids: task-input, add-btn, task-list
+classes: task-item, title, toggle, delete
