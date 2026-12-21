@@ -67,6 +67,10 @@ public class TodoPage {
         return wait.until(ExpectedConditions.invisibilityOfElementLocated(By.xpath(itemXpath(title))));
     }
 
+    public void clearCompleted() {
+        driver.findElement(By.id("clear-completed-btn")).click();
+    }
+
     public boolean isValidationMessageVisible() {
         var found = driver.findElements(By.id("validation-message"));
         return !found.isEmpty() && found.get(0).isDisplayed();

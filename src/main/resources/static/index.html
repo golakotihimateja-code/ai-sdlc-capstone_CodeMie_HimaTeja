@@ -18,6 +18,7 @@
     <button id="add-btn" type="submit">Add</button>
 </form>
 <p id="validation-message" role="alert" hidden>Task title cannot be blank.</p>
+<button id="clear-completed-btn" type="button">Clear completed</button>
 <ul id="task-list"></ul>
 
 <script>
@@ -74,6 +75,15 @@
       if (res.status === 400) { showValidation(); return; }
       taskInput.value = '';
       load();
+    });
+
+    document.getElementById('clear-completed-btn').addEventListener('click', async () => {
+      const todos = await (await fetch(api)).json();
+      const deletes = todos
+        .filter(t => t.completed === true)
+        .map(t => fetch(`${api}/${t.id}`, { method: 'DELETE' }));
+      await Promise.all(deletes);
+      await load();
     });
 
     load();

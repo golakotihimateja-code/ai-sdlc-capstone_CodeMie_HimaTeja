@@ -100,6 +100,23 @@ class TodoUiTest extends BaseUiTest {
     }
 
     @Test
+    @DisplayName("Scenario: Clear completed removes completed tasks")
+    void clearCompletedRemovesCompletedTasks() {
+        // Filter steps (Active -> clear -> Done) are added with story EPMCDMETST-80082.
+        String keep = uniqueTitle("ClearKeep");
+        String remove = uniqueTitle("ClearRemove");
+        page.addTask(keep);
+        assertTrue(page.isTaskVisible(keep));
+        page.addTask(remove);
+        assertTrue(page.isTaskVisible(remove));
+        page.completeTask(remove);
+        assertTrue(page.isTaskCompleted(remove));
+        page.clearCompleted();
+        assertTrue(page.isTaskGone(remove));
+        assertTrue(page.isTaskVisible(keep));
+    }
+
+    @Test
     @DisplayName("Scenario: Empty add shows message and does not add")
     void emptyAddShowsValidationMessage() {
         int before = page.taskCount();

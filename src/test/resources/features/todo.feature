@@ -48,3 +48,11 @@ Feature: Manage todo tasks
     Then I do not see "validation-message"
     And I see "ValidAdd <YYYYMMDDHHmmss>" in the task list
 
+  Scenario: Clear completed removes completed tasks
+    Given I am on the Todo page
+    And I have added a task titled "ClearKeep <YYYYMMDDHHmmss>"
+    And I have added a task titled "ClearRemove <YYYYMMDDHHmmss>"
+    And I have completed the task titled "ClearRemove <YYYYMMDDHHmmss>"
+    When I click "clear-completed-btn"
+    Then I do not see "ClearRemove <YYYYMMDDHHmmss>" in the task list
+    And I see "ClearKeep <YYYYMMDDHHmmss>" in the task list

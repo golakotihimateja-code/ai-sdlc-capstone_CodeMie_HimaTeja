@@ -25,3 +25,7 @@ classes: task-item, title, toggle, delete
 - The message is also shown if `POST /api/todos` returns HTTP 400.
 - It is hidden as soon as the trimmed input becomes non-empty, and stays hidden after a successful add.
 
+## Clear completed (EPMCDMETST-80080)
+- id: `clear-completed-btn`.
+- Fetches `GET /api/todos`, selects every todo with `completed=true` from the response (not from the rendered list), sends one `DELETE /api/todos/{id}` per completed todo, waits for all with `Promise.all`, then calls `load()` once.
+- It never changes the current filter.
