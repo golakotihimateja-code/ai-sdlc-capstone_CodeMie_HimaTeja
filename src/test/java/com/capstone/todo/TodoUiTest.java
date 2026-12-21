@@ -1,15 +1,64 @@
 package com.capstone.todo;
 
 import com.capstone.todo.pages.TodoPage;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class TodoUiTest extends BaseUiTest {
 
     private TodoPage page;
+    private final List<String> createdTitles = new ArrayList<>();
+
+    /** Timestamp-unique title; registered for REST cleanup in @AfterEach. */
+    private String uniqueTitle(String prefix) {
+        String ts = DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS").format(LocalDateTime.now());
+        String title = prefix + " " + ts;
+        createdTitles.add(title);
+        return title;
+    }
+
+    @AfterEach
+    void cleanUpCreatedTodos() throws Exception {
+        if (createdTitles.isEmpty()) return;
+        HttpClient http = HttpClient.newHttpClient();
+        HttpResponse<String> res = http.send(
+                HttpRequest.newBuilder(URI.create(baseUrl() + "/api/todos")).GET().build(),
+                HttpResponse.BodyHandlers.ofString());
+        JsonNode todos = new ObjectMapper().readTree(res.body());
+        for (JsonNode todo : todos) {
+            if (createdTitles.contains(todo.path("title").asText())) {
+                try {
+                    http.send(HttpRequest.newBuilder(
+                                    URI.create(baseUrl() + "/api/todos/" + todo.path("id").asLong()))
+                                    .DELETE().build(),
+                            HttpResponse.BodyHandlers.discarding());
+                } catch (Exception ignored) {
+                    // best-effort: task may already be gone
+                }
+            }
+        }
+        createdTitles.clear();
+    }
 
     @BeforeEach
     void openApp() {
@@ -48,5 +97,35 @@ class TodoUiTest extends BaseUiTest {
         assertTrue(page.isTaskVisible("Old task"));
         page.deleteTask("Old task");
         assertTrue(page.isTaskGone("Old task"));
+    }
+
+    @Test
+    @DisplayName("Scenario: Empty add shows message and does not add")
+    void emptyAddShowsValidationMessage() {
+        int before = page.taskCount();
+        page.addTask("");
+        assertTrue(page.isValidationMessageVisible());
+        assertEquals(before, page.taskCount());
+    }
+
+    @Test
+    @DisplayName("Scenario: Whitespace-only add shows message and does not add")
+    void whitespaceAddShowsValidationMessage() {
+        int before = page.taskCount();
+        page.addTask("   ");
+        assertTrue(page.isValidationMessageVisible());
+        assertEquals(before, page.taskCount());
+    }
+
+    @Test
+    @DisplayName("Scenario: Valid add hides message and adds task")
+    void validAddHidesValidationMessage() {
+        page.addTask("");
+        assertTrue(page.isValidationMessageVisible());
+        String title = uniqueTitle("ValidAdd");
+        page.addTask(title);
+        new WebDriverWait(driver, Duration.ofSeconds(5)).until(
+                ExpectedConditions.invisibilityOfElementLocated(By.id("validation-message")));
+        assertTrue(page.isTaskVisible(title));
     }
 }

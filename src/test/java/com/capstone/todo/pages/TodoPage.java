@@ -66,4 +66,9 @@ public class TodoPage {
     public boolean isTaskGone(String title) {
         return wait.until(ExpectedConditions.invisibilityOfElementLocated(By.xpath(itemXpath(title))));
     }
+
+    public boolean isValidationMessageVisible() {
+        var found = driver.findElements(By.id("validation-message"));
+        return !found.isEmpty() && found.get(0).isDisplayed();
+    }
 }

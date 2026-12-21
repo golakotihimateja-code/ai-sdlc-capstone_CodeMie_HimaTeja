@@ -21,3 +21,30 @@ Feature: Manage todo tasks
     And a task "Old task" exists
     When I delete "Old task"
     Then "Old task" should not be in the list
+
+  # NOTE: no step definitions or Cucumber runner exist in this repo; the scenarios
+  # below are documentation only (the Selenium tests in TodoUiTest implement them).
+
+  Scenario: Empty add shows message and does not add
+    Given I am on the Todo page
+    And I note the task count
+    And the "task-input" field is empty
+    When I click "add-btn"
+    Then the task count is unchanged
+    And I see "validation-message"
+
+  Scenario: Whitespace-only add shows message and does not add
+    Given I am on the Todo page
+    And I note the task count
+    And the "task-input" field contains "   "
+    When I click "add-btn"
+    Then the task count is unchanged
+    And I see "validation-message"
+
+  Scenario: Valid add hides message and adds task
+    Given I am on the Todo page
+    And I have triggered validation by attempting to add a blank task
+    When I add a task titled "ValidAdd <YYYYMMDDHHmmss>"
+    Then I do not see "validation-message"
+    And I see "ValidAdd <YYYYMMDDHHmmss>" in the task list
+

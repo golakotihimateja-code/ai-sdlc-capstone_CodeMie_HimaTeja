@@ -18,3 +18,10 @@ mvn clean package → target/todo-app-0.0.1-SNAPSHOT.jar
 ## Rule: do not rename these UI selectors (Selenium depends on them)
 ids: task-input, add-btn, task-list
 classes: task-item, title, toggle, delete
+
+## Validation message (EPMCDMETST-80081)
+- id: `validation-message` (hidden initially).
+- A task title must be non-empty after trimming. Clicking Add with an empty or whitespace-only input does not call the API and shows the message.
+- The message is also shown if `POST /api/todos` returns HTTP 400.
+- It is hidden as soon as the trimmed input becomes non-empty, and stays hidden after a successful add.
+

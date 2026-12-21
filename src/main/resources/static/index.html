@@ -7,6 +7,7 @@
         body { font-family: sans-serif; max-width: 520px; margin: 40px auto; }
         li { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
         .title { flex: 1; }
+        #validation-message { color: #b00020; margin: 6px 0; }
         .done { text-decoration: line-through; color: #888; }
     </style>
 </head>
@@ -16,6 +17,7 @@
     <input id="task-input" placeholder="What needs doing?" autocomplete="off">
     <button id="add-btn" type="submit">Add</button>
 </form>
+<p id="validation-message" role="alert" hidden>Task title cannot be blank.</p>
 <ul id="task-list"></ul>
 
 <script>
@@ -49,17 +51,28 @@
       });
     }
 
+    const validationMessage = document.getElementById('validation-message');
+    const taskInput = document.getElementById('task-input');
+
+    function showValidation() { validationMessage.hidden = false; }
+    function hideValidation() { validationMessage.hidden = true; }
+
+    taskInput.addEventListener('input', () => {
+      if (taskInput.value.trim()) hideValidation();
+    });
+
     document.getElementById('add-form').addEventListener('submit', async e => {
       e.preventDefault();
-      const input = document.getElementById('task-input');
-      const title = input.value.trim();
-      if (!title) return;
-      await fetch(api, {
+      const title = taskInput.value.trim();
+      if (!title) { showValidation(); return; }
+      hideValidation();
+      const res = await fetch(api, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ title })
       });
-      input.value = '';
+      if (res.status === 400) { showValidation(); return; }
+      taskInput.value = '';
       load();
     });
 
