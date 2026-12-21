@@ -67,6 +67,18 @@ public class TodoPage {
         return wait.until(ExpectedConditions.invisibilityOfElementLocated(By.xpath(itemXpath(title))));
     }
 
+    public void clickFilterAll() {
+        driver.findElement(By.id("filter-all")).click();
+    }
+
+    public void clickFilterActive() {
+        driver.findElement(By.id("filter-active")).click();
+    }
+
+    public void clickFilterDone() {
+        driver.findElement(By.id("filter-done")).click();
+    }
+
     public void clearCompleted() {
         driver.findElement(By.id("clear-completed-btn")).click();
     }

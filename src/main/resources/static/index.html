@@ -18,14 +18,24 @@
     <button id="add-btn" type="submit">Add</button>
 </form>
 <p id="validation-message" role="alert" hidden>Task title cannot be blank.</p>
+<div id="filters">
+    <button id="filter-all" type="button">All</button>
+    <button id="filter-active" type="button">Active</button>
+    <button id="filter-done" type="button">Done</button>
+</div>
 <button id="clear-completed-btn" type="button">Clear completed</button>
 <ul id="task-list"></ul>
 
 <script>
     const api = '/api/todos';
 
+    let currentFilter = 'all';
+
     async function load() {
-      const todos = await (await fetch(api)).json();
+      const all = await (await fetch(api)).json();
+      const todos = all.filter(t =>
+        currentFilter === 'active' ? !t.completed :
+        currentFilter === 'done' ? t.completed : true);
       const ul = document.getElementById('task-list');
       ul.innerHTML = '';
       todos.forEach(t => {
@@ -84,6 +94,10 @@
         .map(t => fetch(`${api}/${t.id}`, { method: 'DELETE' }));
       await Promise.all(deletes);
       await load();
+    });
+
+    [['all', 'filter-all'], ['active', 'filter-active'], ['done', 'filter-done']].forEach(([name, id]) => {
+      document.getElementById(id).addEventListener('click', () => { currentFilter = name; load(); });
     });
 
     load();

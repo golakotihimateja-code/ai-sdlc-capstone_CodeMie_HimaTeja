@@ -102,7 +102,6 @@ class TodoUiTest extends BaseUiTest {
     @Test
     @DisplayName("Scenario: Clear completed removes completed tasks")
     void clearCompletedRemovesCompletedTasks() {
-        // Filter steps (Active -> clear -> Done) are added with story EPMCDMETST-80082.
         String keep = uniqueTitle("ClearKeep");
         String remove = uniqueTitle("ClearRemove");
         page.addTask(keep);
@@ -111,9 +110,61 @@ class TodoUiTest extends BaseUiTest {
         assertTrue(page.isTaskVisible(remove));
         page.completeTask(remove);
         assertTrue(page.isTaskCompleted(remove));
-        page.clearCompleted();
+        page.clickFilterActive();
         assertTrue(page.isTaskGone(remove));
+        page.clearCompleted();
+        page.clickFilterDone();
+        assertTrue(page.isTaskGone(remove));
+        page.clickFilterAll();
         assertTrue(page.isTaskVisible(keep));
+    }
+
+    @Test
+    @DisplayName("Scenario: Active filter hides completed")
+    void activeFilterHidesCompleted() {
+        String active = uniqueTitle("ActiveOnly");
+        String completed = uniqueTitle("CompletedHidden");
+        page.addTask(active);
+        assertTrue(page.isTaskVisible(active));
+        page.addTask(completed);
+        assertTrue(page.isTaskVisible(completed));
+        page.completeTask(completed);
+        assertTrue(page.isTaskCompleted(completed));
+        page.clickFilterActive();
+        assertTrue(page.isTaskVisible(active));
+        assertTrue(page.isTaskGone(completed));
+    }
+
+    @Test
+    @DisplayName("Scenario: Done filter hides active")
+    void doneFilterHidesActive() {
+        String active = uniqueTitle("ActiveHidden");
+        String done = uniqueTitle("DoneOnly");
+        page.addTask(active);
+        assertTrue(page.isTaskVisible(active));
+        page.addTask(done);
+        assertTrue(page.isTaskVisible(done));
+        page.completeTask(done);
+        assertTrue(page.isTaskCompleted(done));
+        page.clickFilterDone();
+        assertTrue(page.isTaskVisible(done));
+        assertTrue(page.isTaskGone(active));
+    }
+
+    @Test
+    @DisplayName("Scenario: All filter shows both")
+    void allFilterShowsBoth() {
+        String active = uniqueTitle("AllActive");
+        String done = uniqueTitle("AllDone");
+        page.addTask(active);
+        assertTrue(page.isTaskVisible(active));
+        page.addTask(done);
+        assertTrue(page.isTaskVisible(done));
+        page.completeTask(done);
+        assertTrue(page.isTaskCompleted(done));
+        page.clickFilterAll();
+        assertTrue(page.isTaskVisible(active));
+        assertTrue(page.isTaskVisible(done));
     }
 
     @Test

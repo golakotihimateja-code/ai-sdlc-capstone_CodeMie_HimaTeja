@@ -56,3 +56,30 @@ Feature: Manage todo tasks
     When I click "clear-completed-btn"
     Then I do not see "ClearRemove <YYYYMMDDHHmmss>" in the task list
     And I see "ClearKeep <YYYYMMDDHHmmss>" in the task list
+
+  Scenario: Active filter hides completed
+    Given I am on the Todo page
+    And I have added a task titled "ActiveOnly <YYYYMMDDHHmmss>"
+    And I have added a task titled "CompletedHidden <YYYYMMDDHHmmss>"
+    And I have completed the task titled "CompletedHidden <YYYYMMDDHHmmss>"
+    When I click "filter-active"
+    Then I see "ActiveOnly <YYYYMMDDHHmmss>" in the task list
+    And I do not see "CompletedHidden <YYYYMMDDHHmmss>" in the task list
+
+  Scenario: Done filter hides active
+    Given I am on the Todo page
+    And I have added a task titled "ActiveHidden <YYYYMMDDHHmmss>"
+    And I have added a task titled "DoneOnly <YYYYMMDDHHmmss>"
+    And I have completed the task titled "DoneOnly <YYYYMMDDHHmmss>"
+    When I click "filter-done"
+    Then I see "DoneOnly <YYYYMMDDHHmmss>" in the task list
+    And I do not see "ActiveHidden <YYYYMMDDHHmmss>" in the task list
+
+  Scenario: All filter shows both
+    Given I am on the Todo page
+    And I have added a task titled "AllActive <YYYYMMDDHHmmss>"
+    And I have added a task titled "AllDone <YYYYMMDDHHmmss>"
+    And I have completed the task titled "AllDone <YYYYMMDDHHmmss>"
+    When I click "filter-all"
+    Then I see "AllActive <YYYYMMDDHHmmss>" in the task list
+    And I see "AllDone <YYYYMMDDHHmmss>" in the task list

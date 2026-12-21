@@ -29,3 +29,8 @@ classes: task-item, title, toggle, delete
 - id: `clear-completed-btn`.
 - Fetches `GET /api/todos`, selects every todo with `completed=true` from the response (not from the rendered list), sends one `DELETE /api/todos/{id}` per completed todo, waits for all with `Promise.all`, then calls `load()` once.
 - It never changes the current filter.
+
+## Filters (EPMCDMETST-80082)
+- ids: `filter-all` (every task, default), `filter-active` (not completed), `filter-done` (completed).
+- The selected filter is kept in the `currentFilter` variable and applied inside `load()` before items are built, so filtered-out items are not rendered (no CSS hiding).
+- Clear completed keeps the current filter.
