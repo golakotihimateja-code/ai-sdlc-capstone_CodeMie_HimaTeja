@@ -7,6 +7,7 @@
         body { font-family: sans-serif; max-width: 520px; margin: 40px auto; }
         li { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
         .title { flex: 1; }
+        #validation-message { color: #b00020; margin: 6px 0; }
         .done { text-decoration: line-through; color: #888; }
     </style>
 </head>
@@ -16,13 +17,25 @@
     <input id="task-input" placeholder="What needs doing?" autocomplete="off">
     <button id="add-btn" type="submit">Add</button>
 </form>
+<p id="validation-message" role="alert" hidden>Task title cannot be blank.</p>
+<div id="filters">
+    <button id="filter-all" type="button">All</button>
+    <button id="filter-active" type="button">Active</button>
+    <button id="filter-done" type="button">Done</button>
+</div>
+<button id="clear-completed-btn" type="button">Clear completed</button>
 <ul id="task-list"></ul>
 
 <script>
     const api = '/api/todos';
 
+    let currentFilter = 'all';
+
     async function load() {
-      const todos = await (await fetch(api)).json();
+      const all = await (await fetch(api)).json();
+      const todos = all.filter(t =>
+        currentFilter === 'active' ? !t.completed :
+        currentFilter === 'done' ? t.completed : true);
       const ul = document.getElementById('task-list');
       ul.innerHTML = '';
       todos.forEach(t => {
@@ -49,18 +62,42 @@
       });
     }
 
+    const validationMessage = document.getElementById('validation-message');
+    const taskInput = document.getElementById('task-input');
+
+    function showValidation() { validationMessage.hidden = false; }
+    function hideValidation() { validationMessage.hidden = true; }
+
+    taskInput.addEventListener('input', () => {
+      if (taskInput.value.trim()) hideValidation();
+    });
+
     document.getElementById('add-form').addEventListener('submit', async e => {
       e.preventDefault();
-      const input = document.getElementById('task-input');
-      const title = input.value.trim();
-      if (!title) return;
-      await fetch(api, {
+      const title = taskInput.value.trim();
+      if (!title) { showValidation(); return; }
+      hideValidation();
+      const res = await fetch(api, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ title })
       });
-      input.value = '';
+      if (res.status === 400) { showValidation(); return; }
+      taskInput.value = '';
       load();
+    });
+
+    document.getElementById('clear-completed-btn').addEventListener('click', async () => {
+      const todos = await (await fetch(api)).json();
+      const deletes = todos
+        .filter(t => t.completed === true)
+        .map(t => fetch(`${api}/${t.id}`, { method: 'DELETE' }));
+      await Promise.all(deletes);
+      await load();
+    });
+
+    [['all', 'filter-all'], ['active', 'filter-active'], ['done', 'filter-done']].forEach(([name, id]) => {
+      document.getElementById(id).addEventListener('click', () => { currentFilter = name; load(); });
     });
 
     load();
