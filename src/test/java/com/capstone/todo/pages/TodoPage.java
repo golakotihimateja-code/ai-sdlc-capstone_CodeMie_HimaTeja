@@ -1,6 +1,7 @@
 package com.capstone.todo.pages;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -30,6 +31,14 @@ public class TodoPage {
     public void addTask(String title) {
         driver.findElement(By.id("task-input")).sendKeys(title);
         driver.findElement(By.id("add-btn")).click();
+    }
+
+    /** Waits for the page's GET /api/todos to finish and the list to show that many items. */
+    public void waitUntilListLoaded(int expectedCount) {
+        wait.until(d -> (Boolean) ((JavascriptExecutor) d).executeScript(
+                "return performance.getEntriesByType('resource')"
+                        + ".some(e => e.name.endsWith('/api/todos'));")
+                && taskCount() == expectedCount);
     }
 
     public int taskCount() {
