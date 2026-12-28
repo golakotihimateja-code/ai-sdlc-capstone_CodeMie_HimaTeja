@@ -75,7 +75,8 @@ class TodoUiTest extends BaseUiTest {
 
     @Test
     @DisplayName("Scenario: Empty task is not added")
-    void emptyTaskNotAdded() {
+    void emptyTaskNotAdded() throws Exception {
+        page.waitUntilListLoaded(fetchTodos().size());
         int before = page.taskCount();
         page.addTask("");
         assertEquals(before, page.taskCount());
@@ -169,7 +170,8 @@ class TodoUiTest extends BaseUiTest {
 
     @Test
     @DisplayName("Scenario: Empty add shows message and does not add")
-    void emptyAddShowsValidationMessage() {
+    void emptyAddShowsValidationMessage() throws Exception {
+        page.waitUntilListLoaded(fetchTodos().size());
         int before = page.taskCount();
         page.addTask("");
         assertTrue(page.isValidationMessageVisible());
@@ -178,7 +180,8 @@ class TodoUiTest extends BaseUiTest {
 
     @Test
     @DisplayName("Scenario: Whitespace-only add shows message and does not add")
-    void whitespaceAddShowsValidationMessage() {
+    void whitespaceAddShowsValidationMessage() throws Exception {
+        page.waitUntilListLoaded(fetchTodos().size());
         int before = page.taskCount();
         page.addTask("   ");
         assertTrue(page.isValidationMessageVisible());
