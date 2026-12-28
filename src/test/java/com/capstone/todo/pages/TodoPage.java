@@ -92,6 +92,11 @@ public class TodoPage {
         driver.findElement(By.id("clear-completed-btn")).click();
     }
 
+    /** Waits for the message to be shown (a server 400 arrives asynchronously) and returns its text. */
+    public String validationMessageText() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("validation-message"))).getText();
+    }
+
     public boolean isValidationMessageVisible() {
         var found = driver.findElements(By.id("validation-message"));
         return !found.isEmpty() && found.get(0).isDisplayed();

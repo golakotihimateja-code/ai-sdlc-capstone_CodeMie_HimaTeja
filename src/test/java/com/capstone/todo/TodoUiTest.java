@@ -189,6 +189,18 @@ class TodoUiTest extends BaseUiTest {
     }
 
     @Test
+    @DisplayName("Scenario: Too long title shows message and does not add")
+    void longTitleShowsValidationMessage() throws Exception {
+        page.waitUntilListLoaded(fetchTodos().size());
+        int before = page.taskCount();
+        page.addTask("a".repeat(256));
+        String message = page.validationMessageText();
+        assertTrue(page.isValidationMessageVisible());
+        assertEquals(before, page.taskCount());
+        assertNotEquals("Task title cannot be blank.", message);
+    }
+
+    @Test
     @DisplayName("Scenario: Valid add hides message and adds task")
     void validAddHidesValidationMessage() {
         page.addTask("");
